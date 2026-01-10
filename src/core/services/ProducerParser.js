@@ -1,11 +1,4 @@
-/**
- * Service responsible for parsing producer strings
- */
 class ProducerParser {
-  /**
-   * @param {string} producersString - String containing producer names
-   * @returns {Array<string>} Array of cleaned names
-   */
   static parseProducers(producersString) {
     if (!producersString || typeof producersString !== 'string') {
       return [];
@@ -18,10 +11,6 @@ class ProducerParser {
       .filter(name => !ProducerParser.isInvalidProducerName(name));
   }
 
-  /**
-   * @param {string} name - Producer name
-   * @returns {boolean} True if invalid
-   */
   static isInvalidProducerName(name) {
     const invalidPatterns = [
       /^and$/i,
@@ -34,10 +23,6 @@ class ProducerParser {
     return invalidPatterns.some(pattern => pattern.test(name));
   }
 
-  /**
-   * @param {string} name - Producer name
-   * @returns {string} Normalized name
-   */
   static normalizeName(name) {
     return name
       .trim()

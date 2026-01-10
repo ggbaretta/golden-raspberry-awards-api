@@ -49,7 +49,7 @@ class CacheManager {
   async invalidatePattern(pattern) {
     const promises = [];
     
-    for (const [name, cache] of this.caches.entries()) {
+    for (const [, cache] of this.caches.entries()) {
       if (cache.implementation.keys) {
         const keys = cache.implementation.keys();
         const matchingKeys = keys.filter(key => key.includes(pattern));
@@ -94,22 +94,15 @@ class CacheManager {
     return globalStats;
   }
 
-  async warmup(movieRepository) {
+  async warmup() {
     try {
       logger.info('Starting cache warmup...');
-      
       const cache = this.getCache('intervals');
-      
       const cacheKey = CacheService.generateKey('intervals', 'all');
-      
-      const cached = await cache.get(cacheKey);
-      if (!cached) {
-        logger.info('Loading intervals cache...');
-      }
-      
-      logger.info('Cache loading completed');
+      await cache.get(cacheKey);
+      logger.info('Cache warmup completed');
     } catch (error) {
-      logger.error(`Error during cache loading: ${error.message}`);
+      logger.error(`Error during cache warmup: ${error.message}`);
     }
   }
 

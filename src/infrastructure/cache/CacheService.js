@@ -17,17 +17,9 @@ class CacheService {
       
       if (value !== null && value !== undefined) {
         this.stats.hits++;
-        logger.debug(`Cache HIT for key: ${key}`, { 
-          key, 
-          hitRate: this.getHitRate() 
-        });
         return value;
       } else {
         this.stats.misses++;
-        logger.debug(`Cache MISS for key: ${key}`, { 
-          key, 
-          hitRate: this.getHitRate() 
-        });
         return null;
       }
     } catch (error) {
@@ -41,13 +33,6 @@ class CacheService {
     try {
       await this.implementation.set(key, value, ttl);
       this.stats.sets++;
-      
-      logger.debug(`Cache SET for key: ${key}`, { 
-        key, 
-        ttl,
-        valueType: typeof value 
-      });
-      
       return true;
     } catch (error) {
       logger.error(`Error in cache SET: ${error.message}`, { key, ttl });
@@ -59,8 +44,6 @@ class CacheService {
     try {
       await this.implementation.delete(key);
       this.stats.deletes++;
-      
-      logger.debug(`Cache DELETE for key: ${key}`, { key });
       return true;
     } catch (error) {
       logger.error(`Error in cache DELETE: ${error.message}`, { key });
@@ -103,16 +86,7 @@ class CacheService {
       return cached;
     }
 
-    const startTime = Date.now();
     const value = await fallbackFn();
-    const duration = Date.now() - startTime;
-    
-    logger.debug(`Fallback executed for key: ${key}`, { 
-      key, 
-      duration,
-      ttl 
-    });
-
     await this.set(key, value, ttl);
     return value;
   }
