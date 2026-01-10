@@ -28,7 +28,7 @@ module.exports = (err, req, res, next) => {
     
     return res.status(400).json({
       status: 'error',
-      message: 'Dados de entrada inválidos',
+      message: 'Invalid input data',
       details: err.message,
       timestamp: errorContext.timestamp
     });
@@ -42,7 +42,7 @@ module.exports = (err, req, res, next) => {
 
     return res.status(500).json({
       status: 'error',
-      message: 'Erro interno do banco de dados',
+      message: 'Internal database error',
       timestamp: errorContext.timestamp
     });
   }
@@ -56,7 +56,7 @@ module.exports = (err, req, res, next) => {
   
   return res.status(500).json({
     status: 'error',
-    message: 'Erro interno do servidor',
+    message: 'Internal server error',
     ...(isProduction ? {} : { details: err.message }),
     timestamp: errorContext.timestamp
   });

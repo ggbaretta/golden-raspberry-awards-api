@@ -1,10 +1,10 @@
 /**
- * Serviço responsável por calcular intervalos entre prêmios
+ * Service responsible for calculating intervals between awards
  */
 class IntervalCalculator {
   /**
-   * @param {Object} producerAwards - Objeto com produtores e seus anos de vitória
-   * @returns {Object} Objeto com intervalos min e max
+   * @param {Object} producerAwards - Object with producers and their award years
+   * @returns {Object} Object with min and max intervals
    */
   static calculateIntervals(producerAwards) {
     const allIntervals = [];
@@ -40,9 +40,9 @@ class IntervalCalculator {
   }
 
   /**
-   * @param {Array} winners - Lista de filmes vencedores
-   * @param {Function} producerParser - Função para extrair nomes de produtores
-   * @returns {Object} Objeto com produtores e seus anos
+   * @param {Array} winners - List of winning movies
+   * @param {Function} producerParser - Function to extract producer names
+   * @returns {Object} Object with producers and their years
    */
   static groupAwardsByProducer(winners, producerParser) {
     const producerAwards = {};
@@ -62,8 +62,8 @@ class IntervalCalculator {
   }
 
   /**
-   * @param {Array} winners - Lista de vencedores
-   * @returns {boolean} True se válido
+   * @param {Array} winners - List of winners
+   * @returns {boolean} True if valid
    */
   static validateWinnersData(winners) {
     if (!Array.isArray(winners)) {

@@ -1,4 +1,7 @@
 const request = require('supertest');
+
+process.env.RATE_LIMIT_ENABLED = 'true';
+
 const app = require('../src/infrastructure/http/app');
 const { initDb, closeDb } = require('../src/infrastructure/db/database');
 const CsvLoader = require('../src/infrastructure/utils/CsvLoader');
@@ -19,7 +22,6 @@ describe('Performance Integration Tests', () => {
 
   describe('Cache Performance', () => {
     it('should cache intervals calculation', async () => {
-      // Primeira requisição - deve calcular e cachear
       const start1 = Date.now();
       const response1 = await request(app).get('/api/producers/intervals');
       const duration1 = Date.now() - start1;
@@ -27,7 +29,6 @@ describe('Performance Integration Tests', () => {
       expect(response1.status).toBe(200);
       expect(response1.headers['x-response-time']).toBeDefined();
 
-      // Segunda requisição - deve usar cache (mais rápida)
       const start2 = Date.now();
       const response2 = await request(app).get('/api/producers/intervals');
       const duration2 = Date.now() - start2;
@@ -35,8 +36,7 @@ describe('Performance Integration Tests', () => {
       expect(response2.status).toBe(200);
       expect(response1.body).toEqual(response2.body);
       
-      // Cache deve ser mais rápido (tolerância para variações de sistema)
-      console.log(`Primeira requisição: ${duration1}ms, Segunda: ${duration2}ms`);
+      console.log(`First request: ${duration1}ms, Second: ${duration2}ms`);
     });
 
     it('should provide cache statistics', async () => {
@@ -53,7 +53,7 @@ describe('Performance Integration Tests', () => {
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('message');
-      expect(response.body.message).toContain('Cache limpo');
+      expect(response.body.message).toContain('Cache cleared');
     });
 
     it('should bypass cache when requested', async () => {
@@ -108,23 +108,7 @@ describe('Performance Integration Tests', () => {
       expect(parseInt(response.headers['x-ratelimit-remaining'])).toBeLessThan(100);
     });
 
-    // Teste de rate limiting seria muito lento para executar sempre
-    // Deixando comentado para execução manual quando necessário
-    /*
-    it('should block requests when limit exceeded', async () => {
-      const promises = [];
-      
-      // Fazer muitas requisições rapidamente
-      for (let i = 0; i < 105; i++) {
-        promises.push(request(app).get('/api/producers/intervals'));
-      }
 
-      const responses = await Promise.all(promises);
-      const blocked = responses.filter(r => r.status === 429);
-      
-      expect(blocked.length).toBeGreaterThan(0);
-    }, 30000);
-    */
   });
 
   describe('Compression', () => {
@@ -134,7 +118,6 @@ describe('Performance Integration Tests', () => {
         .set('Accept-Encoding', 'gzip');
 
       expect(response.status).toBe(200);
-      // Supertest automaticamente descomprime, então verificamos se funcionou
       expect(response.body).toBeDefined();
     });
   });
@@ -149,7 +132,6 @@ describe('Performance Integration Tests', () => {
       expect(response.body).toHaveProperty('cache');
       expect(response.body).toHaveProperty('timestamp');
 
-      // Verificar informações de cache no health check
       expect(response.body.cache).toHaveProperty('status');
       expect(response.body.cache).toHaveProperty('caches');
     });

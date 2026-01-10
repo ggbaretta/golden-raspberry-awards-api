@@ -1,6 +1,7 @@
 const CsvLoader = require('../src/infrastructure/utils/CsvLoader');
 const fs = require('fs');
 const path = require('path');
+const cacheManager = require('../src/infrastructure/cache/CacheManager');
 
 // Mock dependencies
 jest.mock('../src/infrastructure/db/MovieRepository');
@@ -9,8 +10,11 @@ jest.mock('../src/infrastructure/utils/logger');
 describe('CsvLoader Unit Test', () => {
   const testCsvPath = path.join(__dirname, 'test-data.csv');
   
+  afterAll(async () => {
+    await cacheManager.shutdown();
+  });
+  
   beforeEach(() => {
-    // Create test CSV file
     const csvContent = `year;title;studios;producers;winner
 2020;Test Movie 1;Studio A;Producer A;yes
 2021;Test Movie 2;Studio B;Producer B;no`;
@@ -19,7 +23,6 @@ describe('CsvLoader Unit Test', () => {
   });
 
   afterEach(() => {
-    // Clean up test file
     if (fs.existsSync(testCsvPath)) {
       fs.unlinkSync(testCsvPath);
     }
@@ -27,7 +30,7 @@ describe('CsvLoader Unit Test', () => {
 
   it('should validate file existence', async () => {
     await expect(CsvLoader.validateFile('non-existent-file.csv'))
-      .rejects.toThrow('Arquivo CSV não encontrado');
+      .rejects.toThrow('CSV file not found');
   });
 
   it('should validate empty file', async () => {
@@ -35,7 +38,7 @@ describe('CsvLoader Unit Test', () => {
     fs.writeFileSync(emptyFile, '');
     
     await expect(CsvLoader.validateFile(emptyFile))
-      .rejects.toThrow('Arquivo CSV está vazio');
+      .rejects.toThrow('CSV file is empty');
     
     fs.unlinkSync(emptyFile);
   });
@@ -58,7 +61,7 @@ describe('CsvLoader Unit Test', () => {
     };
 
     expect(() => CsvLoader.validateCsvRow(invalidRow))
-      .toThrow('Ano inválido');
+      .toThrow('Invalid year');
   });
 
   it('should reject row with missing required fields', () => {
@@ -68,6 +71,6 @@ describe('CsvLoader Unit Test', () => {
     };
 
     expect(() => CsvLoader.validateCsvRow(incompleteRow))
-      .toThrow('Campo obrigatório ausente');
+      .toThrow('Missing required field');
   });
 });

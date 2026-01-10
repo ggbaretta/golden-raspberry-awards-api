@@ -14,11 +14,11 @@ class PerformanceTester {
   }
 
   async runTest() {
-    console.log('🚀 Iniciando teste de performance...');
-    console.log(`📊 Configuração:`);
+    console.log('🚀 Starting performance test...');
+    console.log(`📊 Configuration:`);
     console.log(`   - URL: ${this.baseUrl}`);
-    console.log(`   - Total de requisições: ${this.totalRequests}`);
-    console.log(`   - Requisições concorrentes: ${this.concurrentRequests}`);
+    console.log(`   - Total requests: ${this.totalRequests}`);
+    console.log(`   - Concurrent requests: ${this.concurrentRequests}`);
     console.log('');
 
     const startTime = Date.now();
@@ -30,7 +30,7 @@ class PerformanceTester {
       const batchEnd = Math.min(batchStart + this.concurrentRequests, this.totalRequests);
       const batchSize = batchEnd - batchStart;
 
-      console.log(`📦 Executando lote ${batch + 1}/${batches} (${batchSize} requisições)...`);
+      console.log(`📦 Running batch ${batch + 1}/${batches} (${batchSize} requests)...`);
 
       const promises = [];
       for (let i = 0; i < batchSize; i++) {
@@ -112,11 +112,11 @@ class PerformanceTester {
   }
 
   printResults(totalTime) {
-    console.log('\n📈 RESULTADOS DO TESTE DE PERFORMANCE');
+    console.log('\n📈 PERFORMANCE TEST RESULTS');
     console.log('=====================================');
     
     if (this.results.length === 0) {
-      console.log('❌ Nenhuma requisição bem-sucedida!');
+      console.log('❌ No successful requests!');
       return;
     }
 
@@ -142,28 +142,28 @@ class PerformanceTester {
       totalDataTransferred: responseSizes.reduce((a, b) => a + b, 0)
     };
 
-    console.log(`✅ Requisições bem-sucedidas: ${stats.total}`);
-    console.log(`❌ Erros: ${stats.errors}`);
-    console.log(`📊 Taxa de sucesso: ${stats.successRate}%`);
+    console.log(`✅ Successful requests: ${stats.total}`);
+    console.log(`❌ Errors: ${stats.errors}`);
+    console.log(`📊 Success rate: ${stats.successRate}%`);
     console.log('');
     
-    console.log('⏱️  TEMPOS DE RESPOSTA:');
-    console.log(`   Média: ${stats.avgDuration}ms`);
-    console.log(`   Mínimo: ${stats.minDuration}ms`);
-    console.log(`   Máximo: ${stats.maxDuration}ms`);
-    console.log(`   P50 (mediana): ${stats.p50Duration}ms`);
+    console.log('⏱️  RESPONSE TIMES:');
+    console.log(`   Average: ${stats.avgDuration}ms`);
+    console.log(`   Minimum: ${stats.minDuration}ms`);
+    console.log(`   Maximum: ${stats.maxDuration}ms`);
+    console.log(`   P50 (median): ${stats.p50Duration}ms`);
     console.log(`   P95: ${stats.p95Duration}ms`);
     console.log(`   P99: ${stats.p99Duration}ms`);
     console.log('');
     
     console.log('🚀 THROUGHPUT:');
-    console.log(`   Requisições/segundo: ${stats.requestsPerSecond}`);
-    console.log(`   Tempo total: ${stats.totalTime}ms`);
+    console.log(`   Requests/second: ${stats.requestsPerSecond}`);
+    console.log(`   Total time: ${stats.totalTime}ms`);
     console.log('');
     
-    console.log('📦 DADOS TRANSFERIDOS:');
-    console.log(`   Tamanho médio da resposta: ${stats.avgResponseSize} bytes`);
-    console.log(`   Total transferido: ${(stats.totalDataTransferred / 1024).toFixed(2)} KB`);
+    console.log('📦 DATA TRANSFERRED:');
+    console.log(`   Average response size: ${stats.avgResponseSize} bytes`);
+    console.log(`   Total transferred: ${(stats.totalDataTransferred / 1024).toFixed(2)} KB`);
     console.log('');
 
     this.analyzeCachePerformance();
@@ -171,14 +171,14 @@ class PerformanceTester {
     this.analyzeRateLimiting();
 
     if (this.errors.length > 0) {
-      console.log('❌ ERROS ENCONTRADOS:');
+      console.log('❌ ERRORS FOUND:');
       const errorTypes = {};
       this.errors.forEach(error => {
         errorTypes[error.error] = (errorTypes[error.error] || 0) + 1;
       });
       
       Object.entries(errorTypes).forEach(([error, count]) => {
-        console.log(`   ${error}: ${count} ocorrências`);
+        console.log(`   ${error}: ${count} occurrences`);
       });
     }
   }
@@ -189,9 +189,9 @@ class PerformanceTester {
     ).length;
     
     if (cacheHits > 0) {
-      console.log('💾 ANÁLISE DE CACHE:');
-      console.log(`   Possíveis cache hits: ${cacheHits}/${this.results.length}`);
-      console.log(`   Taxa de cache hit estimada: ${(cacheHits / this.results.length * 100).toFixed(2)}%`);
+      console.log('💾 CACHE ANALYSIS:');
+      console.log(`   Possible cache hits: ${cacheHits}/${this.results.length}`);
+      console.log(`   Estimated cache hit rate: ${(cacheHits / this.results.length * 100).toFixed(2)}%`);
       console.log('');
     }
   }
@@ -203,10 +203,10 @@ class PerformanceTester {
       .map(r => parseInt(r));
 
     if (rateLimitData.length > 0) {
-      console.log('🚦 ANÁLISE DE RATE LIMITING:');
-      console.log(`   Rate limit inicial: ${Math.max(...rateLimitData)}`);
-      console.log(`   Rate limit final: ${Math.min(...rateLimitData)}`);
-      console.log(`   Tokens consumidos: ${Math.max(...rateLimitData) - Math.min(...rateLimitData)}`);
+      console.log('🚦 RATE LIMITING ANALYSIS:');
+      console.log(`   Initial rate limit: ${Math.max(...rateLimitData)}`);
+      console.log(`   Final rate limit: ${Math.min(...rateLimitData)}`);
+      console.log(`   Tokens consumed: ${Math.max(...rateLimitData) - Math.min(...rateLimitData)}`);
       console.log('');
     }
   }

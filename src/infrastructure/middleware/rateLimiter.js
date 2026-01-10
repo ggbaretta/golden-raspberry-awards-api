@@ -1,9 +1,5 @@
 const logger = require('../utils/logger');
 
-/**
- * Rate Limiter usando algoritmo Token Bucket
- * Mais flexível que sliding window para rajadas controladas
- */
 class TokenBucketRateLimiter {
   constructor(options = {}) {
     this.maxTokens = options.maxTokens || 100; 
@@ -18,7 +14,7 @@ class TokenBucketRateLimiter {
       this.cleanup();
     }, this.windowMs);
 
-    logger.info('Rate Limiter inicializado', {
+    logger.info('Rate Limiter initialized', {
       maxTokens: this.maxTokens,
       refillRate: this.refillRate,
       windowMs: this.windowMs
@@ -66,7 +62,7 @@ class TokenBucketRateLimiter {
           'X-RateLimit-Reset': new Date(Date.now() + this.windowMs).toISOString()
         });
 
-        logger.debug('Request permitida', {
+        logger.debug('Request allowed', {
           ip: identifier,
           tokensRemaining: bucket.tokens,
           totalRequests: bucket.requests
@@ -76,7 +72,7 @@ class TokenBucketRateLimiter {
       } else {
         bucket.blocked++;
         
-        logger.warn('Rate limit excedido', {
+        logger.warn('Rate limit exceeded', {
           ip: identifier,
           totalRequests: bucket.requests,
           blocked: bucket.blocked,
@@ -92,7 +88,7 @@ class TokenBucketRateLimiter {
 
         return res.status(429).json({
           status: 'error',
-          message: 'Muitas requisições. Tente novamente em alguns segundos.',
+          message: 'Too many requests. Try again in a few seconds.',
           retryAfter: Math.ceil(this.windowMs / 1000),
           timestamp: new Date().toISOString()
         });
@@ -101,7 +97,6 @@ class TokenBucketRateLimiter {
   }
 
   getIdentifier(req) {
-    // Prioridade: X-Forwarded-For > X-Real-IP > req.ip
     return req.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
            req.get('X-Real-IP') ||
            req.ip ||
@@ -114,7 +109,6 @@ class TokenBucketRateLimiter {
     let cleaned = 0;
 
     for (const [identifier, bucket] of this.buckets.entries()) {
-      // Remove buckets inativos por mais de 5 minutos
       if (now - bucket.lastRefill > 300000) {
         this.buckets.delete(identifier);
         cleaned++;
@@ -122,7 +116,7 @@ class TokenBucketRateLimiter {
     }
 
     if (cleaned > 0) {
-      logger.debug(`Rate limiter cleanup: ${cleaned} buckets removidos`);
+      logger.debug(`Rate limiter cleanup: ${cleaned} buckets removed`);
     }
   }
 
@@ -148,7 +142,7 @@ class TokenBucketRateLimiter {
       });
     }
 
-    // Top 10 IPs por requests
+    // Top 10 IPs by requests
     stats.topIPs = ipStats
       .sort((a, b) => b.requests - a.requests)
       .slice(0, 10);
@@ -163,7 +157,7 @@ class TokenBucketRateLimiter {
 }
 
 /**
- * Factory function para diferentes tipos de rate limiting
+ * Factory function for different rate limiting types
  */
 function createRateLimiter(type = 'default', options = {}) {
   const configs = {

@@ -81,10 +81,6 @@ class MemoryCache {
         cleaned++;
       }
     }
-
-    if (cleaned > 0) {
-      console.log(`Cache cleanup: ${cleaned} chaves expiradas removidas`);
-    }
   }
 
   getInfo() {

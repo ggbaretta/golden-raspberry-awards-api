@@ -18,19 +18,19 @@ class Movie {
     const numericYear = parseInt(year);
     
     if (!year || isNaN(numericYear) || numericYear < 1900 || numericYear > currentYear + 5) {
-      throw new AppError(`Ano inválido: ${year}. Deve estar entre 1900 e ${currentYear + 5}`, 400);
+      throw new AppError(`Invalid year: ${year}. Must be between 1900 and ${currentYear + 5}`, 400);
     }
   }
 
   validateTitle(title) {
     if (!title || typeof title !== 'string' || title.trim().length === 0) {
-      throw new AppError('Título é obrigatório e deve ser uma string não vazia', 400);
+      throw new AppError('Title is required and must be a non-empty string', 400);
     }
   }
 
   validateProducers(producers) {
     if (!producers || typeof producers !== 'string' || producers.trim().length === 0) {
-      throw new AppError('Produtores são obrigatórios', 400);
+      throw new AppError('Producers are required', 400);
     }
   }
 

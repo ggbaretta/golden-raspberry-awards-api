@@ -3,10 +3,7 @@ const MemoryCache = require('./MemoryCache');
 const logger = require('../utils/logger');
 const config = require('../../config');
 
-/**
- * Gerenciador central de cache da aplicação
- * Implementa padrão Singleton e Factory
- */
+
 class CacheManager {
   constructor() {
     if (CacheManager.instance) {
@@ -28,14 +25,14 @@ class CacheManager {
     this.caches.set('default', cacheService);
     this.caches.set('intervals', cacheService); 
     
-    logger.info('Cache Manager inicializado com MemoryCache');
+    logger.info('Cache Manager initialized with MemoryCache');
   }
 
   getCache(name = 'default') {
     return this.caches.get(name);
   }
 
-  async cacheIntervals(key, calculateFn, ttl = 600) { // 10 minutos para intervalos
+  async cacheIntervals(key, calculateFn, ttl = 600) {
     const cache = this.getCache('intervals');
     const cacheKey = CacheService.generateKey('intervals', key);
     
@@ -64,7 +61,7 @@ class CacheManager {
     }
 
     await Promise.all(promises);
-    logger.info(`Cache invalidado para padrão: ${pattern}`);
+    logger.info(`Cache invalidated for pattern: ${pattern}`);
   }
 
   getGlobalStats() {
@@ -99,7 +96,7 @@ class CacheManager {
 
   async warmup(movieRepository) {
     try {
-      logger.info('Iniciando aquecimento do cache...');
+      logger.info('Starting cache warmup...');
       
       const cache = this.getCache('intervals');
       
@@ -107,27 +104,27 @@ class CacheManager {
       
       const cached = await cache.get(cacheKey);
       if (!cached) {
-        logger.info('Carregamento de cache de intervalos...');
+        logger.info('Loading intervals cache...');
       }
       
-      logger.info('Carregamento do cache concluído');
+      logger.info('Cache loading completed');
     } catch (error) {
-      logger.error(`Erro no carregamento do cache: ${error.message}`);
+      logger.error(`Error during cache loading: ${error.message}`);
     }
   }
 
   async shutdown() {
-    logger.info('Iniciando shutdown do Cache Manager...');
+    logger.info('Starting Cache Manager shutdown...');
     
     for (const [name, cache] of this.caches.entries()) {
       if (cache.implementation.destroy) {
         cache.implementation.destroy();
       }
-      logger.debug(`Cache ${name} finalizado`);
+      logger.debug(`Cache ${name} finalized`);
     }
     
     this.caches.clear();
-    logger.info('Cache Manager finalizado');
+    logger.info('Cache Manager finalized');
   }
 
   async healthCheck() {

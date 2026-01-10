@@ -22,7 +22,7 @@
         }
       }));
       
-      logger.info('Compressão habilitada', { 
+      logger.info('Compression enabled', { 
         level: config.performance.compressionLevel 
       });
     }
@@ -36,7 +36,7 @@
       
       app.use('/api', rateLimiter.middleware());
       
-      logger.info('Rate limiting habilitado', {
+      logger.info('Rate limiting enabled', {
         maxTokens: config.rateLimit.maxTokens,
         refillRate: config.rateLimit.refillRate,
         windowMs: config.rateLimit.windowMs

@@ -11,15 +11,15 @@ class CsvLoader {
     const start = Date.now();
     
     try {
-      await this.validateFile(filePath);
+      const actualFilePath = await this.validateFile(filePath);
       
-      logger.info(`Iniciando carga do CSV: ${filePath}`);
+      logger.info(`Loading CSV: ${actualFilePath}`);
       
       const results = [];
       const errors = [];
       
       return new Promise((resolve, reject) => {
-        fs.createReadStream(filePath)
+        fs.createReadStream(actualFilePath)
           .pipe(csv({ separator: config.csv.separator }))
           .on('data', (data) => {
             try {
@@ -36,17 +36,17 @@ class CsvLoader {
           .on('end', async () => {
             try {
               if (errors.length > 0) {
-                logger.warn(`${errors.length} linhas com erro encontradas no CSV`, { errors: errors.slice(0, 5) });
+                logger.warn(`${errors.length} rows with errors found in CSV`, { errors: errors.slice(0, 5) });
               }
 
               if (results.length === 0) {
-                throw new AppError('Nenhum dado válido encontrado no CSV', 400);
+                throw new AppError('No valid data found in CSV', 400);
               }
 
               await this.processMovies(results);
               
               const duration = Date.now() - start;
-              logger.info(`Carga do CSV finalizada com sucesso em ${duration}ms`, {
+              logger.info(`CSV loading completed successfully in ${duration}ms`, {
                 totalRows: results.length,
                 errorRows: errors.length,
                 duration
@@ -58,39 +58,57 @@ class CsvLoader {
                 duration
               });
             } catch (error) {
-              logger.error(`Erro no processamento do CSV: ${error.message}`);
+              logger.error(`Error processing CSV: ${error.message}`);
               reject(error);
             }
           })
           .on('error', (error) => {
-            logger.error(`Erro na leitura do CSV: ${error.message}`);
-            reject(new AppError(`Erro na leitura do arquivo CSV: ${error.message}`, 500));
+            logger.error(`Error reading CSV: ${error.message}`);
+            reject(new AppError(`Error reading CSV file: ${error.message}`, 500));
           });
       });
     } catch (error) {
-      logger.error(`Falha na carga do CSV: ${error.message}`);
+      logger.error(`CSV loading failed: ${error.message}`);
       throw error;
     }
   }
 
   static async validateFile(filePath) {
     if (!filePath) {
-      throw new AppError('Caminho do arquivo CSV não fornecido', 400);
+      throw new AppError('CSV file path not provided', 400);
     }
+
+    let actualFilePath = filePath;
 
     if (!fs.existsSync(filePath)) {
-      throw new AppError(`Arquivo CSV não encontrado: ${filePath}`, 404);
+      const dir = require('path').dirname(filePath);
+      const fileName = require('path').basename(filePath);
+      
+      if (fs.existsSync(dir)) {
+        const files = fs.readdirSync(dir);
+        const matchedFile = files.find(file => file.toLowerCase() === fileName.toLowerCase());
+        
+        if (matchedFile) {
+          actualFilePath = require('path').join(dir, matchedFile);
+        } else {
+          throw new AppError(`CSV file not found: ${filePath}`, 404);
+        }
+      } else {
+        throw new AppError(`CSV file not found: ${filePath}`, 404);
+      }
     }
 
-    const stats = fs.statSync(filePath);
+    const stats = fs.statSync(actualFilePath);
     if (stats.size === 0) {
-      throw new AppError('Arquivo CSV está vazio', 400);
+      throw new AppError('CSV file is empty', 400);
     }
 
-    const maxSize = 50 * 1024 * 1024; // 50MB
+    const maxSize = 50 * 1024 * 1024;
     if (stats.size > maxSize) {
-      throw new AppError(`Arquivo CSV muito grande. Máximo permitido: ${maxSize / 1024 / 1024}MB`, 400);
+      throw new AppError(`CSV file too large. Maximum allowed: ${maxSize / 1024 / 1024}MB`, 400);
     }
+
+    return actualFilePath;
   }
 
   static validateCsvRow(row) {
@@ -98,13 +116,13 @@ class CsvLoader {
     
     for (const field of requiredFields) {
       if (!row[field] || row[field].trim() === '') {
-        throw new Error(`Campo obrigatório ausente: ${field}`);
+        throw new Error(`Missing required field: ${field}`);
       }
     }
 
     const year = parseInt(row.year);
     if (isNaN(year) || year < 1900 || year > new Date().getFullYear() + 5) {
-      throw new Error(`Ano inválido: ${row.year}`);
+      throw new Error(`Invalid year: ${row.year}`);
     }
   }
 
@@ -130,20 +148,20 @@ class CsvLoader {
           await movieRepository.save(movie);
           processed++;
         } catch (error) {
-          logger.warn(`Erro ao processar filme: ${error.message}`, { row });
+          logger.warn(`Error processing movie: ${error.message}`, { row });
         }
       }));
 
       if (results.length > 1000) {
-        logger.debug(`Processados ${Math.min(i + batchSize, results.length)}/${results.length} filmes`);
+        logger.debug(`Processed ${Math.min(i + batchSize, results.length)}/${results.length} movies`);
       }
     }
 
-    logger.info(`${processed} filmes processados com sucesso`);
+    logger.info(`${processed} movies processed successfully`);
   }
 
   static async reload(filePath) {
-    logger.info('Recarregando dados do CSV...');
+    logger.info('Reloading CSV data...');
     return this.load(filePath);
   }
 }

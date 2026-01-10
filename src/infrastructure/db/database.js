@@ -6,7 +6,7 @@ const db = knex(config.database);
 
 const initDb = async () => {
   try {
-    logger.info('Inicializando banco de dados em memória...');
+    logger.info('Initializing in-memory database...');
     
     const hasTable = await db.schema.hasTable('movies');
     
@@ -21,16 +21,16 @@ const initDb = async () => {
         table.timestamps(true, true);
       });
       
-      logger.info('Tabela movies criada com sucesso');
+      logger.info('Movies table created successfully');
     } else {
-      logger.info('Tabela movies já existe');
+      logger.info('Movies table already exists');
     }
 
     await createIndexes();
     
-    logger.info('Banco de dados inicializado com sucesso');
+    logger.info('Database initialized successfully');
   } catch (error) {
-    logger.error(`Erro na inicialização do banco: ${error.message}`);
+    logger.error(`Error initializing database: ${error.message}`);
     throw error;
   }
 };
@@ -41,29 +41,29 @@ const createIndexes = async () => {
     
     await db.raw('CREATE INDEX IF NOT EXISTS idx_producers ON movies(producers)');
     
-    logger.debug('Índices criados com sucesso');
+    logger.debug('Indexes created successfully');
   } catch (error) {
-    logger.warn(`Aviso na criação de índices: ${error.message}`);
+    logger.warn(`Warning creating indexes: ${error.message}`);
   }
 };
 
 const closeDb = async () => {
   try {
     await db.destroy();
-    logger.info('Conexão com banco de dados fechada');
+    logger.info('Database connection closed');
   } catch (error) {
-    logger.error(`Erro ao fechar banco: ${error.message}`);
+    logger.error(`Error closing database: ${error.message}`);
   }
 };
 
 process.on('SIGINT', async () => {
-  logger.info('Recebido SIGINT, fechando banco de dados...');
+  logger.info('Received SIGINT, closing database...');
   await closeDb();
   process.exit(0);
 });
 
 process.on('SIGTERM', async () => {
-  logger.info('Recebido SIGTERM, fechando banco de dados...');
+  logger.info('Received SIGTERM, closing database...');
   await closeDb();
   process.exit(0);
 });

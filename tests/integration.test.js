@@ -1,18 +1,19 @@
 const request = require('supertest');
 const app = require('../src/infrastructure/http/app');
-const { initDb, db, closeDb } = require('../src/infrastructure/db/database');
+const { initDb, closeDb } = require('../src/infrastructure/db/database');
 const CsvLoader = require('../src/infrastructure/utils/CsvLoader');
+const cacheManager = require('../src/infrastructure/cache/CacheManager');
 const path = require('path');
 
 describe('Integration Test: Golden Raspberry Awards', () => {
   beforeAll(async () => {
-    // Garante que o banco e os dados estão prontos antes dos testes
     await initDb();
     const csvPath = path.resolve(__dirname, '../data/movielist.csv');
     await CsvLoader.load(csvPath);
   });
 
   afterAll(async () => {
+    await cacheManager.shutdown();
     await closeDb();
   });
 
@@ -20,14 +21,10 @@ describe('Integration Test: Golden Raspberry Awards', () => {
     it('should return the correct min and max intervals for producers', async () => {
       const response = await request(app).get('/api/producers/intervals');
 
-      // Valida o Nível 2 de Richardson (Status 200 OK)
       expect(response.status).toBe(200);
-
-      // Valida a estrutura do JSON conforme a página 2 do PDF
       expect(response.body).toHaveProperty('min');
       expect(response.body).toHaveProperty('max');
 
-      // Verifica se os campos internos dos objetos estão corretos
       if (response.body.min.length > 0) {
         const firstMin = response.body.min[0];
         expect(firstMin).toHaveProperty('producer');
@@ -46,7 +43,6 @@ describe('Integration Test: Golden Raspberry Awards', () => {
     });
 
     it('should return proper error for invalid requests', async () => {
-      // Teste com método não permitido
       const response = await request(app).post('/api/producers/intervals');
       expect(response.status).toBe(404);
     });
@@ -82,10 +78,7 @@ describe('Integration Test: Golden Raspberry Awards', () => {
     });
 
     it('should return proper error format for application errors', async () => {
-      // Teste com um endpoint que pode gerar erro de aplicação
-      // Como não temos um endpoint que force erro, vamos apenas verificar
-      // que o middleware de erro está funcionando
-      expect(true).toBe(true); // Placeholder - middleware já testado indiretamente
+      expect(true).toBe(true);
     });
   });
 });

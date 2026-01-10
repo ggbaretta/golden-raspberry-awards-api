@@ -8,14 +8,14 @@ const config = require('../config');
 class CalculateIntervals {
   constructor(movieRepository) {
     if (!movieRepository) {
-      throw new AppError('MovieRepository é obrigatório', 400);
+      throw new AppError('MovieRepository is required', 400);
     }
     this.movieRepository = movieRepository;
   }
 
   async execute() {
     try {
-      logger.info('Iniciando cálculo de intervalos de prêmios');
+      logger.info('Starting award intervals calculation');
       
       if (config.cache.enabled) {
         return await this.executeWithCache();
@@ -23,13 +23,13 @@ class CalculateIntervals {
       
       return await this.executeWithoutCache();
     } catch (error) {
-      logger.error(`Erro no cálculo de intervalos: ${error.message}`);
+      logger.error(`Error calculating intervals: ${error.message}`);
       
       if (error instanceof AppError) {
         throw error;
       }
       
-      throw new AppError('Erro interno no cálculo de intervalos', 500);
+      throw new AppError('Internal error calculating intervals', 500);
     }
   }
 
@@ -49,11 +49,11 @@ class CalculateIntervals {
     const winners = await this.movieRepository.findAllWinners();
     
     if (!IntervalCalculator.validateWinnersData(winners)) {
-      throw new AppError('Dados de vencedores inválidos', 400);
+      throw new AppError('Invalid winners data', 400);
     }
 
     if (winners.length === 0) {
-      logger.warn('Nenhum filme vencedor encontrado');
+      logger.warn('No winning movies found');
       return { min: [], max: [] };
     }
 
@@ -65,7 +65,7 @@ class CalculateIntervals {
     const result = IntervalCalculator.calculateIntervals(producerAwards);
     
     const duration = Date.now() - start;
-    logger.info(`Cálculo concluído: ${result.min.length} intervalos mínimos, ${result.max.length} intervalos máximos`, {
+    logger.info(`Calculation completed: ${result.min.length} min intervals, ${result.max.length} max intervals`, {
       duration,
       winnersCount: winners.length,
       producersCount: Object.keys(producerAwards).length
@@ -95,7 +95,7 @@ class CalculateIntervals {
         timestamp: new Date().toISOString()
       };
       
-      logger.info('Métricas de performance do cálculo', metrics);
+      logger.info('Performance metrics for calculation', metrics);
       
       return {
         result,
@@ -103,7 +103,7 @@ class CalculateIntervals {
       };
     } catch (error) {
       const duration = Date.now() - startTime;
-      logger.error(`Cálculo falhou após ${duration}ms: ${error.message}`);
+      logger.error(`Calculation failed after ${duration}ms: ${error.message}`);
       throw error;
     }
   }
@@ -111,7 +111,7 @@ class CalculateIntervals {
   async invalidateCache() {
     if (config.cache.enabled) {
       await cacheManager.invalidatePattern('intervals');
-      logger.info('Cache de intervalos invalidado');
+      logger.info('Intervals cache invalidated');
     }
   }
 }

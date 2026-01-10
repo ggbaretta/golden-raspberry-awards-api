@@ -1,10 +1,15 @@
 const CalculateIntervals = require('../src/use-cases/CalculateIntervals');
 const ProducerParser = require('../src/core/services/ProducerParser');
 const IntervalCalculator = require('../src/core/services/IntervalCalculator');
+const cacheManager = require('../src/infrastructure/cache/CacheManager');
 
 describe('CalculateIntervals Unit Test', () => {
   let mockMovieRepository;
   let useCase;
+
+  afterAll(async () => {
+    await cacheManager.shutdown();
+  });
 
   beforeEach(() => {
     mockMovieRepository = {
@@ -40,7 +45,6 @@ describe('CalculateIntervals Unit Test', () => {
 
     const result = await useCase.executeWithoutCache();
 
-    // Valida se o split por regex funcionou corretamente
     expect(result.min[0].producer).toBe('Producer A');
     expect(result.min[0].interval).toBe(1);
   });
@@ -67,7 +71,7 @@ describe('CalculateIntervals Unit Test', () => {
   });
 
   it('should throw error when repository is not provided', () => {
-    expect(() => new CalculateIntervals(null)).toThrow('MovieRepository é obrigatório');
+    expect(() => new CalculateIntervals(null)).toThrow('MovieRepository is required');
   });
 
   it('should use cache when enabled', async () => {
@@ -76,10 +80,7 @@ describe('CalculateIntervals Unit Test', () => {
       { producers: 'Producer 1', year: 2005 }
     ]);
 
-    // Primeira chamada - deve calcular
     const result1 = await useCase.execute();
-    
-    // Segunda chamada - deve usar cache
     const result2 = await useCase.execute();
     
     expect(result1).toEqual(result2);

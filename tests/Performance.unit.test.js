@@ -5,6 +5,9 @@ const cacheManager = require('../src/infrastructure/cache/CacheManager');
 
 describe('Performance Features Unit Tests', () => {
   
+  afterAll(async () => {
+    await cacheManager.shutdown();
+  });
   describe('MemoryCache', () => {
     let cache;
 
@@ -25,11 +28,9 @@ describe('Performance Features Unit Tests', () => {
     it('should handle TTL expiration', async () => {
       await cache.set('expire-key', 'expire-value', 0.1); // 100ms
       
-      // Imediatamente deve estar disponível
       let value = await cache.get('expire-key');
       expect(value).toBe('expire-value');
       
-      // Após expirar deve retornar null
       await new Promise(resolve => setTimeout(resolve, 150));
       value = await cache.get('expire-key');
       expect(value).toBeNull();
@@ -130,8 +131,6 @@ describe('Performance Features Unit Tests', () => {
       const mockNext = jest.fn();
 
       const middleware = rateLimiter.middleware();
-      
-      // Primeira requisição deve passar
       middleware(mockReq, mockRes, mockNext);
       expect(mockNext).toHaveBeenCalledWith();
     });
@@ -147,11 +146,11 @@ describe('Performance Features Unit Tests', () => {
 
       const middleware = rateLimiter.middleware();
       
-      // Esgotar todos os tokens
       for (let i = 0; i < 6; i++) {
         middleware(mockReq, mockRes, mockNext);
       }
       
+      expect(mockRes.status).toHaveBeenCalledWith(429);
       // A 6ª requisição deve ser bloqueada
       expect(mockRes.status).toHaveBeenCalledWith(429);
     });

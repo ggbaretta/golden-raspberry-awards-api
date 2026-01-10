@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Script para testar manualmente todos os endpoints da API
+ * Script to manually test all API endpoints
  */
 
 const http = require('http');
@@ -115,18 +115,18 @@ async function testEndpoint(endpoint) {
 }
 
 async function runTests() {
-  console.log('🧪 Testando todos os endpoints da API...\n');
+  console.log('🧪 Testing all API endpoints...\n');
   
   for (const endpoint of endpoints) {
-    console.log(`📡 Testando: ${endpoint.name}`);
+    console.log(`📡 Testing: ${endpoint.name}`);
     console.log(`   ${endpoint.method} ${endpoint.path}`);
     
     const result = await testEndpoint(endpoint);
     
     if (result.success) {
       console.log(`   ✅ Status: ${result.statusCode}`);
-      console.log(`   ⏱️  Tempo: ${result.duration}ms`);
-      console.log(`   📦 Tamanho: ${result.dataSize} bytes`);
+      console.log(`   ⏱️  Time: ${result.duration}ms`);
+      console.log(`   📦 Size: ${result.dataSize} bytes`);
       
       if (result.headers['x-response-time']) {
         console.log(`   🕐 Response Time Header: ${result.headers['x-response-time']}`);
@@ -154,7 +154,7 @@ async function runTests() {
       }
       
     } else {
-      console.log(`   ❌ Erro: ${result.error}`);
+      console.log(`   ❌ Error: ${result.error}`);
       if (result.statusCode) {
         console.log(`   📄 Status: ${result.statusCode}`);
       }
@@ -168,21 +168,21 @@ async function runTests() {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   
-  console.log('🎉 Testes concluídos!');
+  console.log('🎉 Tests completed!');
 }
 
 async function checkServer() {
-  console.log('🔍 Verificando se o servidor está rodando...');
+  console.log('🔍 Checking if server is running...');
   
   const result = await testEndpoint({ path: '/api/', method: 'GET' });
   
   if (!result.success) {
-    console.log('❌ Servidor não está rodando!');
+    console.log('❌ Server is not running!');
     console.log('💡 Execute: npm start');
     process.exit(1);
   }
   
-  console.log('✅ Servidor está rodando!\n');
+  console.log('✅ Server is running!\n');
 }
 
 async function main() {

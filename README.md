@@ -18,19 +18,7 @@
 
 ## 🎯 **Visão Geral**
 
-Esta API RESTful possibilita a leitura e análise da lista de indicados e vencedores da categoria **Pior Filme do Golden Raspberry Awards**. O projeto foi desenvolvido com foco em **Clean Architecture**, **princípios SOLID** e **alta performance**.
-
-### ✨ **Diferenciais Técnicos**
-
-- 🏗️ **Clean Architecture** com separação clara de responsabilidades
-- 🚀 **Performance Otimizada** com cache em memória e compressão
-- 🛡️ **Rate Limiting** inteligente com algoritmo Token Bucket
-- 📊 **Observabilidade Completa** com logging estruturado e métricas
-- 🧪 **Cobertura de Testes** abrangente (unitários + integração + performance)
-- 🔧 **Dependency Injection** para alta testabilidade
-- 📈 **Monitoramento** em tempo real com health checks
-
----
+Esta API RESTful possibilita a leitura e análise da lista de indicados e vencedores da categoria **Pior Filme do Golden Raspberry Awards**. O projeto foi desenvolvido com foco em **Clean Architecture**, **princípios SOLID** e **alta performance**.WWW
 
 ## 🚀 **Quick Start**
 
@@ -180,7 +168,7 @@ npm run test:load
 
 ### 🔧 **Stack Principal**
 
-- **Runtime:** Node.js 16+
+- **Runtime:** Node.js 20+
 - **Framework:** Express.js 5.x
 - **Banco:** SQLite3 (In-memory)
 - **Query Builder:** Knex.js
@@ -227,38 +215,4 @@ COMPRESSION_LEVEL=6
 
 # Logging
 LOG_LEVEL=info
-```
-
-## 📚 **Documentação**
-
-- 📖 **[Documentação Completa](COMPLETE_DOCUMENTATION.md)** - Explicação linha por linha
-- 🚀 **[Referência Rápida](QUICK_REFERENCE.md)** - Comandos e endpoints essenciais  
-- 🏗️ **[Arquitetura Detalhada](ARCHITECTURE.md)** - Padrões e princípios
-- 🌐 **[Swagger UI](http://localhost:3000/api-docs)** - Documentação interativa
-
----
-
-## 🤝 **Contribuição**
-
-### 🔄 **Workflow de Desenvolvimento**
-
-1. **Fork** o repositório
-2. **Clone** sua fork localmente
-3. **Crie** uma branch para sua feature (`git checkout -b feature/nova-funcionalidade`)
-4. **Implemente** seguindo os padrões do projeto
-5. **Execute** todos os testes (`npm test`)
-6. **Commit** suas mudanças (`git commit -m 'feat: adiciona nova funcionalidade'`)
-7. **Push** para sua branch (`git push origin feature/nova-funcionalidade`)
-8. **Abra** um Pull Request
-
-### 📋 **Padrões de Commit**
-
-```
-feat: nova funcionalidade
-fix: correção de bug
-docs: atualização de documentação
-style: formatação de código
-refactor: refatoração sem mudança de funcionalidade
-test: adição ou correção de testes
-chore: tarefas de manutenção
 ```

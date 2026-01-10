@@ -9,7 +9,7 @@ class ProducerController {
     const start = Date.now();
     
     try {
-      logger.info('Processando requisição de intervalos de prêmios', {
+      logger.info('Processing award intervals request', {
         path: req.path,
         method: req.method,
         userAgent: req.get('User-Agent'),
@@ -24,11 +24,11 @@ class ProducerController {
         : await calculateIntervals.executeWithoutCache();
       
       if (!result || (!result.min && !result.max)) {
-        throw new AppError('Nenhum dado de intervalo encontrado', 404);
+        throw new AppError('No interval data found', 404);
       }
 
       if (!Array.isArray(result.min) || !Array.isArray(result.max)) {
-        throw new AppError('Estrutura de dados inválida', 500);
+        throw new AppError('Invalid data structure', 500);
       }
 
       const duration = Date.now() - start;
@@ -38,7 +38,7 @@ class ProducerController {
         'X-Cache-Status': useCache ? 'enabled' : 'disabled'
       });
 
-      logger.info(`Query de intervalos processada com sucesso em ${duration}ms`, {
+      logger.info(`Intervals query processed successfully in ${duration}ms`, {
         path: req.path,
         method: req.method,
         minIntervals: result.min.length,
@@ -51,7 +51,7 @@ class ProducerController {
     } catch (error) {
       const duration = Date.now() - start;
       
-      logger.error(`Falha na query de intervalos após ${duration}ms: ${error.message}`, {
+      logger.error(`Intervals query failed after ${duration}ms: ${error.message}`, {
         path: req.path,
         method: req.method,
         duration,
@@ -100,8 +100,8 @@ class ProducerController {
         service: 'Golden Raspberry Awards API'
       });
     } catch (error) {
-      logger.error(`Health check falhou: ${error.message}`);
-      next(new AppError('Serviço indisponível', 503));
+      logger.error(`Health check failed: ${error.message}`);
+      next(new AppError('Service unavailable', 503));
     }
   }
 
@@ -114,7 +114,7 @@ class ProducerController {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logger.error(`Erro ao obter estatísticas de cache: ${error.message}`);
+      logger.error(`Error getting cache statistics: ${error.message}`);
       next(error);
     }
   }
@@ -124,17 +124,17 @@ class ProducerController {
       const pattern = req.query.pattern || 'intervals';
       await cacheManager.invalidatePattern(pattern);
       
-      logger.info(`Cache limpo para padrão: ${pattern}`, {
+      logger.info(`Cache cleared for pattern: ${pattern}`, {
         requestedBy: req.ip,
         userAgent: req.get('User-Agent')
       });
       
       res.status(200).json({
-        message: `Cache limpo para padrão: ${pattern}`,
+        message: `Cache cleared for pattern: ${pattern}`,
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logger.error(`Erro ao limpar cache: ${error.message}`);
+      logger.error(`Error clearing cache: ${error.message}`);
       next(error);
     }
   }

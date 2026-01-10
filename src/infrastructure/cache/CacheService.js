@@ -1,9 +1,5 @@
 const logger = require('../utils/logger');
 
-/**
- * Serviço de cache abstrato que suporta múltiplas implementações
- * Implementa padrão Strategy para diferentes tipos de cache
- */
 class CacheService {
   constructor(implementation) {
     this.implementation = implementation;
@@ -21,21 +17,21 @@ class CacheService {
       
       if (value !== null && value !== undefined) {
         this.stats.hits++;
-        logger.debug(`Cache HIT para chave: ${key}`, { 
+        logger.debug(`Cache HIT for key: ${key}`, { 
           key, 
           hitRate: this.getHitRate() 
         });
         return value;
       } else {
         this.stats.misses++;
-        logger.debug(`Cache MISS para chave: ${key}`, { 
+        logger.debug(`Cache MISS for key: ${key}`, { 
           key, 
           hitRate: this.getHitRate() 
         });
         return null;
       }
     } catch (error) {
-      logger.error(`Erro no cache GET: ${error.message}`, { key });
+      logger.error(`Error in cache GET: ${error.message}`, { key });
       this.stats.misses++;
       return null;
     }
@@ -46,7 +42,7 @@ class CacheService {
       await this.implementation.set(key, value, ttl);
       this.stats.sets++;
       
-      logger.debug(`Cache SET para chave: ${key}`, { 
+      logger.debug(`Cache SET for key: ${key}`, { 
         key, 
         ttl,
         valueType: typeof value 
@@ -54,7 +50,7 @@ class CacheService {
       
       return true;
     } catch (error) {
-      logger.error(`Erro no cache SET: ${error.message}`, { key, ttl });
+      logger.error(`Error in cache SET: ${error.message}`, { key, ttl });
       return false;
     }
   }
@@ -64,10 +60,10 @@ class CacheService {
       await this.implementation.delete(key);
       this.stats.deletes++;
       
-      logger.debug(`Cache DELETE para chave: ${key}`, { key });
+      logger.debug(`Cache DELETE for key: ${key}`, { key });
       return true;
     } catch (error) {
-      logger.error(`Erro no cache DELETE: ${error.message}`, { key });
+      logger.error(`Error in cache DELETE: ${error.message}`, { key });
       return false;
     }
   }
@@ -75,10 +71,10 @@ class CacheService {
   async clear() {
     try {
       await this.implementation.clear();
-      logger.info('Cache limpo completamente');
+      logger.info('Cache completely cleared');
       return true;
     } catch (error) {
-      logger.error(`Erro ao limpar cache: ${error.message}`);
+      logger.error(`Error clearing cache: ${error.message}`);
       return false;
     }
   }
@@ -111,7 +107,7 @@ class CacheService {
     const value = await fallbackFn();
     const duration = Date.now() - startTime;
     
-    logger.debug(`Fallback executado para chave: ${key}`, { 
+    logger.debug(`Fallback executed for key: ${key}`, { 
       key, 
       duration,
       ttl 

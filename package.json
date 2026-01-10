@@ -51,6 +51,8 @@
   },
   "jest": {
     "testEnvironment": "node",
+    "forceExit": true,
+    "detectOpenHandles": false,
     "collectCoverageFrom": [
       "src/**/*.js",
       "!src/server.js",
