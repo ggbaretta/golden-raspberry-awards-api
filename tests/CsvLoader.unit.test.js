@@ -3,7 +3,6 @@ const fs = require('fs');
 const path = require('path');
 const cacheManager = require('../src/infrastructure/cache/CacheManager');
 
-// Mock dependencies
 jest.mock('../src/infrastructure/db/MovieRepository');
 jest.mock('../src/infrastructure/utils/logger');
 

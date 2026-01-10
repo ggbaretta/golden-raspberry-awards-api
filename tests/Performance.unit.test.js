@@ -151,7 +151,6 @@ describe('Performance Features Unit Tests', () => {
       }
       
       expect(mockRes.status).toHaveBeenCalledWith(429);
-      // A 6ª requisição deve ser bloqueada
       expect(mockRes.status).toHaveBeenCalledWith(429);
     });
 
